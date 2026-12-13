@@ -29,6 +29,25 @@ Agents Claude Code (PC) ──hooks──▶ ~/.archiva-agents/qg/*.json
    ```
    puis lance `node relais/relais.mjs` (ou laisse `lancer-entreprise.ps1` le démarrer). `"masquer": true` n'envoie ni commandes complètes ni chemins de fichiers, pratique pour présenter.
 
+## Pannes et reprise automatique
+
+La boucle `agents/outils/lancer-entreprise.ps1` (copie dans `outils/`) gère seule les arrêts :
+
+| Situation | Ce que fait la boucle | Ce que montre le QG |
+|---|---|---|
+| Connexion Claude expirée | réessaie 5, 10, 20, 40 puis toutes les 60 min | « En erreur » + « lance `claude` puis `/login` sur IQ », PDG bloqué |
+| Quota atteint | même attente croissante, reprend seule | « En erreur : quota atteint » + heure du prochain essai |
+| Pas de réseau | même attente croissante | « En erreur : pas de réseau » |
+| Cycle bloqué | arrêté au bout de 90 min (avec ses sous-processus), on repart | « Attention : cycle trop long » |
+| Relais du QG tombé | relancé dans la minute | rien (bref passage hors ligne) |
+| Boucle arrêtée, PC en ligne | — | « Boucle des agents arrêtée » |
+| PC éteint / en veille | repart à l'ouverture de session si le démarrage automatique est installé | « PC hors ligne depuis … » |
+
+Après un échec, les agents restés « au travail » repassent en pause : personne ne reste figé.
+Une seule boucle tourne à la fois (verrou). Journal de la boucle : `%USERPROFILE%\.archiva-agents\logs\boucle.log`.
+
+Démarrage automatique avec Windows : `powershell -ExecutionPolicy Bypass -File agents\outils\installer-demarrage.ps1` (retrait : `-Retirer`).
+
 ## Commandes de la scène
 Glisser pour tourner, molette ou pincement pour zoomer, clic sur un agent pour le suivre. Vues : Ensemble, Open space, Réunion, Bureau du PDG, Café.
 

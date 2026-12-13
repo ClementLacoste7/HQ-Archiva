@@ -45,7 +45,7 @@ function masquer(s) {
 }
 const lire = (f) => {
   try {
-    return fs.readFileSync(f, 'utf8');
+    return fs.readFileSync(f, 'utf8').replace(/^\uFEFF/, ''); // PowerShell peut écrire un BOM
   } catch {
     return null;
   }
@@ -97,6 +97,14 @@ async function passage() {
       rows.push({ id: 'tableau', data: { taches } });
     }
   } catch {}
+  // état de la boucle (écrit par lancer-entreprise.ps1) : cycle, attente, pause, erreur et sa cause
+  try {
+    const b = JSON.parse(lire(path.join(DIR, 'boucle.json')) || 'null');
+    if (b) {
+      const txt = (v, n) => String(v || '').replace(/(sk-ant-|sb_secret_|sb_publishable_|eyJ)[A-Za-z0-9._-]+/g, '[masqué]').slice(0, n);
+      rows.push({ id: 'boucle', data: { etat: txt(b.etat, 20), cause: txt(b.cause, 20), message: txt(b.message, 240), action: txt(b.action, 240), echecs: Number(b.echecs) || 0, depuis: Number(b.depuis) || 0, prochain: Number(b.prochain) || 0, cycle_debut: Number(b.cycle_debut) || 0, dernier_ok: Number(b.dernier_ok) || 0, battement: Number(b.battement) || 0 } });
+    }
+  } catch {}
   if (Date.now() - dernierBattement > 30000) {
     dernierBattement = Date.now();
     envoyes.delete('relais');
@@ -130,4 +138,7 @@ async function boucle() {
   }
   setTimeout(boucle, erreurs ? Math.min(60000, 3000 * 2 ** erreurs) : 2000);
 }
+// Le relais ne doit jamais tomber sur une erreur imprévue : on la note et on continue.
+process.on('unhandledRejection', (e) => console.error('\n' + new Date().toLocaleTimeString('fr-FR'), 'erreur imprévue :', e?.message || e));
+process.on('uncaughtException', (e) => console.error('\n' + new Date().toLocaleTimeString('fr-FR'), 'erreur imprévue :', e?.message || e));
 boucle();

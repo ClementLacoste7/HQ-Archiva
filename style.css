@@ -16,6 +16,10 @@ button:focus-visible,input:focus-visible,textarea:focus-visible{outline:2px soli
 .chip i{width:9px;height:9px;border-radius:50%;background:#9aa0aa}
 .chip.ok i{background:#2fb88a;box-shadow:0 0 0 0 #2fb88a88;animation:pulse 1.8s infinite}
 .chip.demo i{background:var(--acc)}.chip.off i{background:#9aa0aa}
+.chip.err{background:#fdecec;color:#a4262c}.chip.err i{background:#e5484d;animation:pulse 1.2s infinite}.chip.warn{background:#fff5e0;color:#8a5a00}.chip.warn i{background:#f0a020}
+.alerte{top:80px;right:16px;width:min(420px,calc(100vw - 32px));padding:12px 16px;border-left:5px solid #e5484d;z-index:6}
+.alerte[hidden]{display:none}.alerte.warn{border-left-color:#f0a020}.alerte.off{border-left-color:#9aa0aa}
+.alerte b{font-family:Sora,Inter,sans-serif;font-size:14.5px}.alerte p{margin:4px 0 0;font-size:13px;color:var(--mute)}.alerte .faire{color:var(--ink);font-weight:600}
 @keyframes pulse{to{box-shadow:0 0 0 9px #2fb88a00}}
 .views{top:16px;right:16px;display:flex;gap:4px;padding:6px}
 .views button{padding:8px 12px;border-radius:12px;font-weight:600;font-size:13.5px;min-height:38px}
@@ -76,6 +80,7 @@ button:focus-visible,input:focus-visible,textarea:focus-visible{outline:2px soli
 .ptag.bloque{animation:shake 1s infinite}
 @keyframes shake{0%,100%{transform:translateY(-6px)}50%{transform:translateY(-10px)}}
 @media (max-width:900px){
+  .alerte{top:auto;bottom:16px}
   .views{top:auto;bottom:150px;right:16px;left:16px;overflow-x:auto}
   .views button{flex:none}
   .team{display:none;top:84px;max-height:calc(100vh - 260px)}

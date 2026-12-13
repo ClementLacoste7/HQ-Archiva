@@ -6,7 +6,7 @@ import { SUPABASE_URL, SUPABASE_ANON_KEY } from './config.js';
 const $ = (s) => document.querySelector(s);
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
 const blank = () => ({ statut: 'hors-ligne', tache: '', action: '', maj: 0 });
-const mk = () => ({ agents: Object.fromEntries(AGENTS.map((a) => [a.id, blank()])), fil: [], taches: [], relais: null, cmd: { pause: false, consigne: '', maj: 0 } });
+const mk = () => ({ agents: Object.fromEntries(AGENTS.map((a) => [a.id, blank()])), fil: [], taches: [], relais: null, boucle: null, cmd: { pause: false, consigne: '', maj: 0 } });
 const agOf = (id) => AGENTS.find((a) => a.id === id);
 const couleur = (id) => (agOf(id) ? TEAMS[agOf(id).team].couleur : '#777');
 const nom = (id) => agOf(id)?.nom || String(id || '?');
@@ -93,16 +93,44 @@ function renderBoard() {
     })
     .join('');
 }
+const CAUSES = { connexion: 'connexion Claude expirée', quota: 'quota atteint', reseau: 'pas de réseau', 'trop-long': 'cycle trop long', installation: 'Claude Code introuvable', inconnue: 'erreur' };
+function dans(ms) {
+  const m = Math.max(0, Math.round((ms - Date.now()) / 60000));
+  return m < 1 ? 'dans un instant' : `dans ${m} min`;
+}
+// État de la boucle sur le PC : ok, erreur (avec cause et action), pause, arrêtée.
+function etatBoucle() {
+  const r = cur().relais, b = cur().boucle, now = Date.now();
+  if (demo || mode !== 'direct') return null;
+  if (!r) return null;
+  if (now - r.vu > 5 * 60000) return { niveau: 'off', titre: `PC hors ligne depuis ${ago(r.vu).replace('il y a ', '')}`, message: 'Le relais du QG ne répond plus : IQ est peut-être éteint, en veille ou sans internet.', action: 'Vérifie qu’IQ est allumé. Au redémarrage, la boucle repart seule si le démarrage automatique est installé.' };
+  if (!b) return null;
+  if (b.etat === 'arretee' || now - (b.battement || 0) > 5 * 60000) return { niveau: 'err', titre: 'Boucle des agents arrêtée', message: b.etat === 'arretee' ? b.message : 'La boucle ne donne plus signe de vie, mais le PC est en ligne.', action: b.action || 'Relance agents\\outils\\lancer-entreprise.ps1 sur IQ.' };
+  if (b.etat === 'erreur') {
+    const essai = b.prochain ? ` Nouvel essai ${dans(b.prochain)}.` : '';
+    return { niveau: b.cause === 'trop-long' ? 'warn' : 'err', titre: `En erreur : ${CAUSES[b.cause] || 'erreur'}${b.echecs > 1 ? ` (${b.echecs} échecs de suite)` : ''}`, message: (b.message || '') + essai, action: b.action || '' };
+  }
+  if (b.etat === 'cycle' && b.cycle_debut && now - b.cycle_debut > 100 * 60000) return { niveau: 'warn', titre: 'Cycle anormalement long', message: `Le cycle tourne depuis ${ago(b.cycle_debut).replace('il y a ', '')}.`, action: 'La boucle l’arrêtera seule au délai maximum.' };
+  return null;
+}
 function renderLive() {
-  const chip = $('#live'), r = cur().relais, on = r && Date.now() - r.vu < 90000;
+  const chip = $('#live'), r = cur().relais, b = cur().boucle, on = r && Date.now() - r.vu < 90000, pb = etatBoucle();
   let txt, cls;
   if (demo) [txt, cls] = ['Démo : données simulées', 'demo'];
   else if (mode === 'sans-config') [txt, cls] = ['Base non configurée', 'off'];
   else if (mode === 'erreur') [txt, cls] = ['Liaison perdue', 'off'];
+  else if (on && pb && pb.niveau !== 'off') [txt, cls] = [pb.niveau === 'warn' ? 'Attention' : 'En erreur', pb.niveau];
+  else if (on && b?.etat === 'pause') [txt, cls] = [`En pause · ${r.machine || 'PC'}`, 'demo'];
   else if (on) [txt, cls] = [`En direct · ${r.machine || 'PC'}`, 'ok'];
   else [txt, cls] = [r ? `PC hors ligne · vu ${ago(r.vu)}` : 'En attente du PC', 'off'];
   chip.className = 'chip ' + cls;
   chip.querySelector('span').textContent = txt;
+  const al = $('#alerte');
+  al.hidden = !pb;
+  if (pb) {
+    al.className = 'alerte glass ' + pb.niveau;
+    al.innerHTML = `<b>${esc(pb.titre)}</b><p>${esc(pb.message)}</p>${pb.action ? `<p class="faire">À faire : ${esc(pb.action)}</p>` : ''}`;
+  }
   const c = real.cmd || {};
   $('#pauseBtn').textContent = c.pause ? 'Reprendre le travail' : 'Mettre en pause';
   $('#pauseEtat').textContent = c.pause ? 'En pause : aucun nouveau cycle ne démarre.' : 'Les cycles s’enchaînent.';
@@ -237,6 +265,7 @@ function applyRow(row) {
     if (!demo) nouveaux(real.fil, false);
   } else if (row.id === 'tableau') real.taches = Array.isArray(d.taches) ? d.taches : [];
   else if (row.id === 'relais') real.relais = d;
+  else if (row.id === 'boucle') real.boucle = d;
   else if (row.id === 'commandes') real.cmd = { pause: !!d.pause, consigne: String(d.consigne || ''), maj: Number(d.maj) || 0 };
 }
 async function connect() {
