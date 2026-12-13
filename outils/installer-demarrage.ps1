@@ -16,8 +16,10 @@ if ($Retirer) {
 }
 $script = Join-Path $Projet "agents\outils\lancer-entreprise.ps1"
 if (-not (Test-Path $script)) { Write-Error "Script introuvable : $script"; exit 1 }
-$action = New-ScheduledTaskAction -Execute "powershell.exe" -WorkingDirectory $Projet `
-  -Argument "-NoProfile -ExecutionPolicy Bypass -WindowStyle Minimized -File `"$script`""
+# Sous Windows 11, une console lancée par le planificateur reste suspendue en attendant Windows Terminal :
+# on passe par conhost.exe (console classique) pour que PowerShell démarre vraiment.
+$action = New-ScheduledTaskAction -Execute "$env:SystemRoot\System32\conhost.exe" -WorkingDirectory $Projet `
+  -Argument "powershell.exe -NoProfile -ExecutionPolicy Bypass -WindowStyle Minimized -File `"$script`""
 $declencheur = New-ScheduledTaskTrigger -AtLogOn -User "$env:USERDOMAIN\$env:USERNAME"
 $declencheur.Delay = "PT1M"   # laisse le réseau démarrer
 $reglages = New-ScheduledTaskSettingsSet -AllowStartIfOnBatteries -DontStopIfGoingOnBatteries `
