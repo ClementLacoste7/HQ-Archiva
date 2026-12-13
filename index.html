@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>QG Archiva · l'entreprise d'agents en direct</title>
+<meta name="description" content="Le quartier général en direct de l'entreprise d'agents IA qui construit Archiva.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23ff5a36'/%3E%3Cpath d='M32 12 52 23 32 34 12 23Z' fill='%23fff'/%3E%3Cpath d='M12 27l18 10v17L12 44Z' fill='%23ffd9cf'/%3E%3Cpath d='M52 27 34 37v17l18-10Z' fill='%23ffb3a1'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@600;700;800&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+<script type="importmap">
+{ "imports": {
+  "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js",
+  "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"
+} }
+</script>
+</head>
+<body>
+<div id="world"></div>
+
+<header class="brand glass">
+  <div class="logo" aria-hidden="true"></div>
+  <div>
+    <h1>QG Archiva</h1>
+    <p>L'entreprise d'agents qui construit Archiva</p>
+  </div>
+  <span id="live" class="chip"><i></i><span>Connexion…</span></span>
+</header>
+
+<nav class="views glass" aria-label="Vues">
+  <button type="button" data-vue="ensemble">Ensemble</button>
+  <button type="button" data-vue="openspace">Open space</button>
+  <button type="button" data-vue="reunion">Réunion</button>
+  <button type="button" data-vue="pdg">Bureau du PDG</button>
+  <button type="button" data-vue="cafe">Café</button>
+</nav>
+
+<aside class="team glass">
+  <div class="head"><h2>L'équipe</h2><p id="stats"></p></div>
+  <div id="team"></div>
+</aside>
+<button id="teamBtn" class="glass round" type="button" aria-label="Équipe">☰</button>
+
+<article id="card" class="glass" hidden></article>
+
+<footer class="bottom">
+  <div class="glass filbox"><h2>Fil d'activité</h2><ul id="fil"></ul></div>
+  <div class="glass actions">
+    <button id="boardBtn" type="button" class="board-sum"><span id="boardSum"></span></button>
+    <button id="pilotBtn" type="button">Piloter</button>
+    <button id="demoBtn" type="button">Voir une démo</button>
+  </div>
+</footer>
+
+<section id="board" class="glass drawer" hidden>
+  <div class="dh"><h2>Tableau des tâches</h2><button id="boardClose" type="button" aria-label="Fermer">×</button></div>
+  <div id="boardCols"></div>
+</section>
+
+<section id="pilot" class="glass drawer small" hidden>
+  <div class="dh"><h2>Piloter l'entreprise</h2><button id="pilotClose" type="button" aria-label="Fermer">×</button></div>
+  <label for="code">Code de pilotage</label>
+  <input id="code" type="password" autocomplete="current-password" placeholder="Défini dans la base (voir le guide)">
+  <button id="pauseBtn" type="button" class="primary">Mettre en pause</button>
+  <p id="pauseEtat" class="hint"></p>
+  <label for="msg">Message au PDG (lu au début du prochain cycle)</label>
+  <textarea id="msg" rows="3" placeholder="Ex. : priorité aux planches PDF cette semaine"></textarea>
+  <button id="msgBtn" type="button" class="primary">Envoyer</button>
+  <p id="msgEtat" class="hint"></p>
+</section>
+
+<div class="demo-flag">Démo : données simulées</div>
+<script type="module" src="src/main.js"></script>
+</body>
+</html>
