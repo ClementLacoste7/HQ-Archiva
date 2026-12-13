@@ -11,7 +11,10 @@ import path from 'node:path';
 
 const BASE = path.join(os.homedir(), '.archiva-agents');
 const DIR = process.env.ARCHIVA_QG_DIR || path.join(BASE, 'qg');
-const cfgPath = path.join(BASE, 'relais.json');
+// Configuration : ~/.archiva-agents/relais.json, ou .claude/qg-relais.json dans le dépôt Archiva (ignoré par git)
+const ICI = path.dirname(new URL(import.meta.url).pathname.replace(/^\/([A-Za-z]:)/, '$1'));
+const CANDIDATS = [path.join(BASE, 'relais.json'), path.join(process.cwd(), '.claude', 'qg-relais.json'), path.join(ICI, '..', '..', '.claude', 'qg-relais.json')];
+const cfgPath = CANDIDATS.find((f) => fs.existsSync(f)) || CANDIDATS[0];
 let cfg = {};
 try {
   cfg = JSON.parse(fs.readFileSync(cfgPath, 'utf8'));
