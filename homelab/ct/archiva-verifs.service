@@ -1,0 +1,21 @@
+[Unit]
+Description=Vérifications sans IA d'Archiva (build, tests, e2e) pour l'entreprise d'agents
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+User=archiva
+Group=archiva
+WorkingDirectory=/srv/archiva
+Environment=HOME=/srv/archiva
+Environment=PATH=/usr/local/bin:/usr/bin:/bin
+Environment=NODE_OPTIONS=--max-old-space-size=2048
+ExecStart=/usr/local/bin/node /opt/archiva-verifs/verifs-serveur.mjs
+Restart=always
+RestartSec=10
+# Les vérifications passent après tout le reste du conteneur
+Nice=10
+IOSchedulingClass=idle
+
+[Install]
+WantedBy=multi-user.target

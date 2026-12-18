@@ -1,0 +1,7 @@
+#!/bin/sh
+# Archiva : envoie chaque commit au homelab (remote « homelab », jamais GitHub) pour les vérifications sans IA.
+# Installé par brancher-iq.ps1 en post-commit et post-merge. Ne bloque jamais le commit.
+git remote get-url homelab >/dev/null 2>&1 || exit 0
+b=$(git symbolic-ref -q --short HEAD) || exit 0
+git push -q -f homelab "HEAD:refs/heads/$b" </dev/null >/dev/null 2>&1 || true
+exit 0

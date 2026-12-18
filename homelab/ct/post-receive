@@ -1,0 +1,9 @@
+#!/bin/sh
+# Dépôt nu du homelab : chaque commit reçu d'IQ part dans la file des vérifications.
+F=/srv/archiva/file
+mkdir -p "$F"
+while read ancien nouveau ref; do
+  case "$nouveau" in 0000000000000000000000000000000000000000) continue ;; esac
+  printf '%s\n' "$ref" > "$F/$nouveau.tmp" && mv "$F/$nouveau.tmp" "$F/$nouveau.job"
+done
+exit 0
